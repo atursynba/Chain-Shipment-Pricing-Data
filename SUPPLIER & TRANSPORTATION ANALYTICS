@@ -1,0 +1,16 @@
+print("--- Running Task 6: Vendor & Carrier Performance ---")
+
+# Grouping by Vendor to assess structural risks, insurance, and transit accuracy
+vendor_performance = df.groupby('Vendor').agg(
+    avg_transit_variance_days=('actual_delivery_days', 'mean'),
+    delay_rate=('delivery_delayed', 'mean'),
+    total_freight_spend=('Freight Cost (USD)', 'sum'),
+    total_packages_shipped=('Line Item Quantity', 'sum')
+).sort_values(by='delay_rate').reset_index()
+
+print("\nTop 5 Most Reliable Vendors (Lowest Delay Rates):")
+print(vendor_performance.head(5))
+
+# Export the ready dataset to feed into Power BI
+df.to_csv('final_scms_prepared_data.csv', index=False)
+print("\nExported successfully to 'final_scms_prepared_data.csv'")
