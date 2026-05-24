@@ -1,0 +1,20 @@
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+print("--- Running Task 2: Exploratory Data Analysis ---")
+sns.set_theme(style="whitegrid")
+
+# 1. Correlation Matrix Heatmap
+plt.figure(figsize=(10, 6))
+sns.heatmap(df[num_cols].corr(), annot=True, fmt=".2f", cmap="coolwarm")
+plt.title("Correlation Matrix of Financials & Shipment Metrics")
+plt.tight_layout()
+plt.show()
+
+# 2. Delivery Deviations Distribution (Outliers)
+plt.figure(figsize=(8, 4))
+sns.boxplot(x=df['actual_delivery_days'], color='skyblue')
+plt.title("Distribution of Delivery Variance (Days Variance from Schedule)")
+plt.xlabel("Days (Negative = Early, Positive = Delayed)")
+plt.tight_layout()
+plt.show()
