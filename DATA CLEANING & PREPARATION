@@ -1,0 +1,42 @@
+import pandas as pd
+import numpy as np
+
+print("--- Running Task 1: Data Cleaning (SCMS Dataset) ---")
+
+# 1. Load the dataset
+# Update this path to where you saved it (e.g., if uploaded to Kaggle: '/kaggle/input/.../SCMS_Delivery_History_Dataset.csv')
+df = pd.read_csv('SCMS_Delivery_History_Dataset.csv')
+
+# 2. Handle Missing Values
+# Convert text-based null placeholders like 'N/A' or 'Date Not Captured' to true NaNs
+df.replace(['N/A', 'Date Not Captured', 'N/A - From RDC'], np.nan, inplace=True)
+
+# Impute numerical features with the median
+num_cols = ['Line Item Quantity', 'Line Item Value', 'Pack Price', 'Unit Price', 'Weight (Kilograms)', 'Freight Cost (USD)', 'Line Item Insurance (USD)']
+for col in num_cols:
+    if col in df.columns:
+        # Clean string formatting if any (like stripping spaces)
+        df[col] = pd.to_numeric(df[col], errors='coerce')
+        df[col] = df[col].fillna(df[col].median())
+
+# Impute categorical features with the mode
+cat_cols = ['Shipment Mode', 'Country', 'Vendor', 'Manufacturing Site', 'Product Group']
+for col in cat_cols:
+    if col in df.columns:
+        df[col] = df[col].fillna(df[col].mode()[0])
+
+# 3. Handle Dates & Feature Engineering
+# Convert target date columns to datetime
+df['Scheduled Delivery Date'] = pd.to_datetime(df['Scheduled Delivery Date'], errors='coerce')
+df['Delivered to Client Date'] = pd.to_datetime(df['Delivered to Client Date'], errors='coerce')
+
+# Drop rows where critical dates failed to parse
+df.dropna(subset=['Scheduled Delivery Date', 'Delivered to Client Date'], inplace=True)
+
+# Calculate Actual Delivery Lead Time (using Delivery Recorded Date or Delivered to Client Date)
+df['actual_delivery_days'] = (df['Delivered to Client Date'] - df['Scheduled Delivery Date']).dt.days
+
+# Define Target: 1 if delayed (Delivered Date > Scheduled Date), 0 if on time/early
+df['delivery_delayed'] = np.where(df['actual_delivery_days'] > 0, 1, 0)
+
+print(f"Data Cleaning Complete. Remaining clean records: {df.shape[0]}")
